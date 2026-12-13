@@ -1,0 +1,26 @@
+{
+  "name": "히든 워드 - 단어 심리전",
+  "short_name": "히든 워드",
+  "description": "유사도 숫자만 보고 상대의 히든 워드를 맞히는 단어 심리전 PWA 게임",
+  "start_url": "/hidden-word/",
+  "scope": "/hidden-word/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0E11",
+  "theme_color": "#0B0E11",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/hidden-word/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/hidden-word/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

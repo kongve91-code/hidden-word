@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14191F"/>
+      <stop offset="100%" stop-color="#0B0E11"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bg)"/>
+  <rect x="42" y="48" width="108" height="66" rx="14" fill="#171E26" stroke="#B4F05E" stroke-width="5"/>
+  <text x="96" y="91" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#B4F05E">95%</text>
+  <rect x="48" y="128" width="96" height="22" rx="11" fill="#B4F05E"/>
+  <text x="96" y="143" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="11" fill="#0B0E11">HIDDEN WORD</text>
+</svg>
