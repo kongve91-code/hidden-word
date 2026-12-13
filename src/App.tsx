@@ -239,29 +239,51 @@ export default function App() {
     };
   }
 
-  // Handle incoming P2P messages
-  const attachP2PHandlers = (client: RemoteRoomClient, role: 'host' | 'guest', myName: string) => {
-    let oppName = role === 'host' ? '친구' : '방장';
+  // Handle incoming relay messages
+  const attachP2PHandlers = (
+    client: RemoteRoomClient,
+    _role: 'host' | 'guest',
+    pendingHostMatch?: MatchState
+  ) => {
+    let hostMatchSeed = pendingHostMatch ?? null;
+
     client.onClose(() => {
       setRemoteDisconnected(true);
     });
+    client.onConnectionState((ok) => {
+      setRemoteDisconnected(!ok);
+    });
     client.onMessage((msg: P2PMessage) => {
       if (msg.type === 'HELLO') {
-        oppName = msg.name || oppName;
-        return;
-      }
-      if (msg.type === 'MATCH_INIT') {
-        recordedMatchRef.current = false;
-        const m = createInitialMatch({
-          mode: msg.mode,
-          playType: 'remote',
-          p1Name: oppName,
-          p2Name: myName,
-        });
-        m.envelopes = msg.envelopes;
-        setMatch(m);
-        setRoomModalOpen(false);
-        setRemoteDisconnected(false);
+        if (hostMatchSeed && !matchRef.current) {
+          recordedMatchRef.current = false;
+          const started: MatchState = {
+            ...hostMatchSeed,
+            players: {
+              ...hostMatchSeed.players,
+              p2: {
+                ...hostMatchSeed.players.p2,
+                name: msg.name || '친구',
+              },
+            },
+          };
+          hostMatchSeed = null;
+          setMatch(started);
+          setRoomModalOpen(false);
+          setRemoteDisconnected(false);
+        } else {
+          setMatch((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  players: {
+                    ...prev.players,
+                    p2: { ...prev.players.p2, name: msg.name || prev.players.p2.name },
+                  },
+                }
+              : prev
+          );
+        }
         return;
       }
       if (msg.type === 'REMATCH') {
@@ -407,24 +429,17 @@ export default function App() {
     p2pRef.current = client;
     setRemoteRole('host');
     setChatList([]);
-    attachP2PHandlers(client, 'host', nickname);
 
-    const code = await client.createHostRoom(nickname);
-    // Wait asynchronously for guest to join
-    client.waitForGuest().then(() => {
-      recordedMatchRef.current = false;
-      const m = createInitialMatch({
-        mode,
-        playType: 'remote',
-        p1Name: nickname,
-        p2Name: '친구',
-        shuffleClassic: mode === 'classic',
-      });
-      client.send({ type: 'MATCH_INIT', mode, envelopes: m.envelopes });
-      setMatch(m);
-      setRoomModalOpen(false);
-      setRemoteDisconnected(false);
+    const initialMatch = createInitialMatch({
+      mode,
+      playType: 'remote',
+      p1Name: nickname,
+      p2Name: '친구',
+      shuffleClassic: mode === 'classic',
     });
+    attachP2PHandlers(client, 'host', initialMatch);
+
+    const code = await client.createHostRoom(nickname, mode, initialMatch.envelopes);
     return code;
   };
 
@@ -435,8 +450,19 @@ export default function App() {
     p2pRef.current = client;
     setRemoteRole('guest');
     setChatList([]);
-    attachP2PHandlers(client, 'guest', nickname);
-    await client.joinRoom(code, nickname);
+    attachP2PHandlers(client, 'guest');
+
+    const roomInfo = await client.joinRoom(code, nickname);
+    recordedMatchRef.current = false;
+    const m = createInitialMatch({
+      mode: roomInfo.mode,
+      playType: 'remote',
+      p1Name: roomInfo.hostName,
+      p2Name: nickname,
+    });
+    m.envelopes = roomInfo.envelopes;
+    setMatch(m);
+    setRoomModalOpen(false);
     setRemoteDisconnected(false);
   };
 

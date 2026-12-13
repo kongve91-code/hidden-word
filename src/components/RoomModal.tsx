@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Users, Wifi, Copy, Check, Smartphone } from 'lucide-react';
 import { GameMode } from '../engine/gameRules';
 
@@ -32,6 +32,20 @@ export function RoomModal({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (initialRoomCode) {
+      setRoomCode(initialRoomCode);
+      setTab('remoteJoin');
+      setErr('');
+    }
+  }, [initialRoomCode]);
+
+  useEffect(() => {
+    if (!open && tab !== 'remoteHost') {
+      setErr('');
+    }
+  }, [open, tab]);
 
   if (!open) return null;
 
@@ -85,7 +99,9 @@ export function RoomModal({
         backgroundColor: 'rgba(0,0,0,0.78)',
         padding: 12,
       }}
-      onClick={onClose}
+      onClick={() => {
+        if (tab !== 'remoteHost') onClose();
+      }}
     >
       <div
         className="card"
@@ -106,7 +122,14 @@ export function RoomModal({
           }}
         >
           <div style={{ fontSize: 18, fontWeight: 800 }}>친구와 1:1 대결</div>
-          <button onClick={onClose} className="btn-dark" style={{ padding: '6px 10px', borderRadius: 10 }}>
+          <button
+            onClick={() => {
+              if (tab === 'remoteHost') setTab('menu');
+              onClose();
+            }}
+            className="btn-dark"
+            style={{ padding: '6px 10px', borderRadius: 10 }}
+          >
             <X size={18} />
           </button>
         </div>
@@ -253,8 +276,10 @@ export function RoomModal({
               {copied ? <Check size={18} /> : <Copy size={18} />}
               {copied ? '카톡용 초대 문구 복사 완료!' : '초대 링크 복사하기'}
             </button>
-            <div style={{ fontSize: 12, color: '#8B98A8' }}>
-              친구가 접속하면 자동으로 게임 화면으로 넘어갑니다...
+            <div style={{ fontSize: 12, color: '#CBD5E1', lineHeight: 1.5 }}>
+              카카오톡으로 링크를 복사해 보내고 돌아오셔도 방은 20분간 유지됩니다.
+              <br />
+              <span style={{ color: '#8B98A8' }}>친구가 입장하면 자동으로 게임이 시작됩니다...</span>
             </div>
           </div>
         )}
@@ -309,7 +334,10 @@ export function RoomModal({
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"
-                onClick={() => setTab('menu')}
+                onClick={() => {
+                  setErr('');
+                  setTab('menu');
+                }}
                 className="btn-dark"
                 style={{ flex: 1, padding: '12px' }}
               >
@@ -378,7 +406,10 @@ export function RoomModal({
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"
-                onClick={() => setTab('menu')}
+                onClick={() => {
+                  setErr('');
+                  setTab('menu');
+                }}
                 className="btn-dark"
                 style={{ flex: 1, padding: '12px' }}
               >

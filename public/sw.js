@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hidden-word-v1';
+const CACHE_NAME = 'hidden-word-v2';
 const BASE = '/hidden-word/';
 
 const CORE_ASSETS = [
